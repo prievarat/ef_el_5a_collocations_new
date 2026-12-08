@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Collocation Showdown: Dual Mode Edition</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
+
+        :root {
+            --primary-300: #F9C97A;
+            --primary-500: #F4A329;
+            --primary-700: #B45309;
+            
+            --secondary-300: #7EDAD6;
+            --secondary-500: #2BB6B4;
+            --secondary-700: #0F766E;
+            
+            --accent-500: #E8467B;
+            --accent-700: #A61E4D;
+            
+            --bg: #FFF7F2;
+            --surface: #FFFFFF;
+            --surface-alt: #F8FAFC;
+            --border: #E2E8F0;
+            
+            --text: #1E293B;
+            --text-muted: #64748B;
+            --text-inverse: #FFFFFF;
+            
+            --success: #2F9E44;
+            --error: #D92D20;
+
+            --radius-card: 24px;
+            --radius-btn: 999px;
+            --shadow-card: 0 10px 25px rgba(17,24,39,0.08);
+        }
+
+        * { 
+            box-sizing: border-box; 
+            user-select: none; 
+            -webkit-user-select: none;
+        }
+        
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .hidden { display: none !important; }
+        
+        .shake { animation: shake 0.45s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-2px, 0, 0); }
+            20%, 80% { transform: translate3d(3px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-5px, 0, 0); }
+            40%, 60% { transform: translate3d(5px, 0, 0); }
+        }
+
+        .pop-in { animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.7); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .streak-fire {
+            display: inline-block;
+            animation: burn 0.5s infinite alternate;
+            filter: drop-shadow(0 0 6px #F4A329);
+        }
+        @keyframes burn { 
+            from { transform: scale(1); } 
+            to { transform: scale(1.22); } 
+        }
+
+        /* --- LOBBY SCREEN --- */
+        #lobby-screen {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--bg) 0%, #FFFFFF 100%);
+            padding: 2rem 1.5rem;
+            text-align: center;
+            overflow-y: auto;
+        }
+
+        h1 {
+            font-size: 2.75rem;
+            color: var(--primary-700);
+            margin: 0 0 0.4rem 0;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+            font-weight: 900;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            margin: 0 0 1.8rem 0;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .card {
+            background: var(--surface);
+            padding: 2.2rem;
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-card);
+            border: 1px solid var(--border);
+            width: 100%;
+            max-width: 540px;
+            text-align: left;
+        }
+
+        .mode-container {
+            margin-bottom: 1.6rem;
+        }
+
+        .mode-label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            margin-bottom: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .mode-switcher {
+            display: flex;
+            gap: 8px;
+            background: #F1F5F9;
+            padding: 6px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+        }
+
+        .mode-btn {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .mode-btn span.mode-sub {
+            font-size: 0.72rem;
+            font-weight: 600;
+            opacity: 0.8;
+        }
+
+        .mode-btn.active {
+            background: var(--surface);
+            color: var(--primary-700);
+            box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+        }
+
+        .input-row {
+            display: flex;
+            gap: 1.2rem;
+            margin-bottom: 1.4rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.4rem;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 800;
+            margin-bottom: 0.45rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: inherit;
+            font-weight: 700;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            color: var(--text);
+            background: var(--surface);
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--secondary-500);
+            box-shadow: 0 0 0 3px rgba(43, 182, 180, 0.15);
+            outline: none;
+        }
+
+        .range-wrap { 
+            margin: 1.2rem 0 0.4rem 0; 
+        }
+
+        input[type=range] { 
+            width: 100%; 
+            cursor: pointer; 
+            accent-color: var(--accent-500); 
+            height: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-500);
+            color: var(--text-inverse);
+            border: none;
+            padding: 16px 28px;
+            font-size: 1.2rem;
+            font-weight: 800;
+            border-radius: var(--radius-btn);
+            cursor: pointer;
+            transition: transform 0.1s, background-color 0.2s, box-shadow 0.1s;
+            width: 100%;
+            box-shadow: 0 5px 0 var(--primary-700);
+            letter-spacing: 0.5px;
+            margin-top: 0.5rem;
+        }
+
+        .btn-primary:hover {
+            background-color: #ea9618;
+        }
+
+        .btn-primary:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 var(--primary-700);
+        }
+
+        /* --- GAME ARENA --- */
+        #game-screen {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            background-color: var(--surface-alt);
+            position: relative;
+        }
+
+        .scoreboard {
+            height: 86px;
+            display: flex;
+            background: var(--surface);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+            z-index: 30;
+            border-bottom: 1px solid var(--border);
+            position: relative;
+        }
+
+        .score-box {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            font-weight: 900;
+            font-size: 1.55rem;
+            transition: background-color 0.25s, color 0.25s;
+            position: relative;
+        }
+
+        .p1-box { 
+            color: var(--primary-700); 
+            border-bottom: 6px solid var(--primary-500); 
+        }
+        
+        .p2-box { 
+            color: var(--secondary-700); 
+            border-bottom: 6px solid var(--secondary-500); 
+            flex-direction: row-reverse;
+        }
+
+        .p1-active { 
+            background-color: #FEF3C7; 
+            color: var(--primary-700); 
+        }
+        
+        .p2-active { 
+            background-color: #CCFBF1; 
+            color: var(--secondary-700); 
+        }
+
+        .lobby-exit-btn {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            background: #F1F5F9;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 6px 14px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            cursor: pointer;
+            z-index: 40;
+            transition: background 0.15s, color 0.15s;
+        }
+        .lobby-exit-btn:hover {
+            background: #E2E8F0;
+            color: var(--text);
+        }
+
+        .key-hint {
+            display: block;
+            font-size: 0.75rem;
+            opacity: 0.85;
+            font-weight: 700;
+            margin-top: 3px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .streak-indicator {
+            font-size: 1rem;
+            margin: 0 10px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-weight: 800;
+        }
+        .streak-visible { opacity: 1; }
+
+        .battle-area {
+            flex: 1;
+            display: flex;
+            position: relative;
+            flex-direction: column;
+            align-items: center;
+            padding: 1rem;
+            overflow-y: auto;
+        }
+
+        .half {
+            position: absolute;
+            inset: 0;
+            width: 50%;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+
+        .half::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(17, 24, 39, 0.45);
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+
+        .half.dimmed::before { opacity: 1; }
+
+        .p1-side { left: 0; background-color: #FFFBEB; border-right: 1px solid var(--border); }
+        .p2-side { right: 0; background-color: #F0FDFA; }
+
+        .question-card-wrapper {
+            position: relative;
+            z-index: 20;
+            margin-top: 2vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            max-width: 90%;
+        }
+
+        .prompt-tag {
+            background: var(--text);
+            color: #FFFFFF;
+            padding: 4px 14px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 0.6rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        #question-display {
+            background: var(--surface);
+            padding: 1.1rem 2.8rem;
+            border-radius: var(--radius-card);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            font-size: 2.1rem;
+            font-weight: 900;
+            text-align: center;
+            color: var(--text);
+            border: 2px solid var(--border);
+            min-width: 320px;
+        }
+
+        #status-overlay {
+            position: relative;
+            margin-top: 0.8rem;
+            height: 2.8rem;
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--text);
+            z-index: 25;
+            width: 100%;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            letter-spacing: 0.5px;
+        }
+
+        #options-grid {
+            position: relative;
+            margin-top: 0.8rem;
+            width: 92%;
+            max-width: 960px;
+            display: grid;
+            grid-gap: 14px;
+            z-index: 20;
+            pointer-events: none;
+            padding-bottom: 1.5rem;
+        }
+
+        .opt-btn {
+            background: var(--surface);
+            border: 2px solid var(--border);
+            color: #94A3B8;
+            font-weight: 800;
+            font-size: 1.05rem;
+            padding: 1.05rem 0.8rem;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.15s ease-out;
+            box-shadow: 0 4px 0 var(--border);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        .grid-active { 
+            pointer-events: auto !important; 
+        }
+        
+        .grid-active .opt-btn {
+            color: var(--text);
+            border-color: #CBD5E1;
+            box-shadow: 0 4px 0 #94A3B8;
+        }
+
+        .grid-active .opt-btn:hover {
+            transform: translateY(-2px);
+            background-color: var(--surface-alt);
+            border-color: var(--text-muted);
+        }
+
+        .opt-btn.correct {
+            background-color: var(--success) !important;
+            color: #FFFFFF !important;
+            border-color: #237A33 !important;
+            box-shadow: 0 4px 0 #1A5B27 !important;
+            transform: scale(1.02);
+        }
+
+        .opt-btn.wrong {
+            background-color: var(--error) !important;
+            color: #FFFFFF !important;
+            border-color: #B42318 !important;
+            box-shadow: 0 4px 0 #7A1910 !important;
+        }
+
+        #timer-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 12px;
+            background: var(--accent-500);
+            width: 0%;
+            transition: width 0.1s linear;
+            z-index: 35;
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 1.9rem; }
+            #question-display { font-size: 1.4rem; padding: 0.8rem 1.4rem; min-width: 220px; }
+            .score-box { font-size: 1.15rem; padding: 0 0.8rem; }
+            #status-overlay { font-size: 1.15rem; }
+            .opt-btn { font-size: 0.88rem; padding: 0.75rem 0.5rem; }
+            .scoreboard { height: 75px; }
+            .lobby-exit-btn { font-size: 0.68rem; padding: 4px 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="lobby-screen">
+        <h1>Collocation Showdown</h1>
+        <p class="subtitle">2-Player Vocabulary Buzzer Duel</p>
+        
+        <div class="card">
+            <div class="mode-container">
+                <span class="mode-label">Select Game Mode</span>
+                <div class="mode-switcher">
+                    <button type="button" class="mode-btn active" id="mode-verbs-btn" onclick="setMode('verbs')">
+                        <span>Missing Verb</span>
+                        <span class="mode-sub">Fill in the phrase (... a coffee &rarr; WANT)</span>
+                    </button>
+                    <button type="button" class="mode-btn" id="mode-trans-btn" onclick="setMode('trans')">
+                        <span>Hungarian &rarr; English</span>
+                        <span class="mode-sub">Full translation (szeretne egy kávét &rarr; WANT A COFFEE)</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="input-row">
+                <div class="input-group" style="flex:1">
+                    <label style="color:var(--primary-700)">Player 1 (Q)</label>
+                    <input type="text" id="p1-name" value="Player 1" maxlength="15">
+                </div>
+                <div class="input-group" style="flex:1">
+                    <label style="color:var(--secondary-700)">Player 2 (Ú / P)</label>
+                    <input type="text" id="p2-name" value="Player 2" maxlength="15">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <label for="diff-slider" style="margin-bottom:0;">Options to display:</label>
+                    <span id="diff-display" style="font-weight:900; font-size:1.2rem; color:var(--accent-500)">4</span>
+                </div>
+                <div class="range-wrap">
+                    <input type="range" id="diff-slider" min="3" max="12" value="4" oninput="document.getElementById('diff-display').textContent = this.value">
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--text-muted); font-weight:700;">
+                    <span>3 options</span>
+                    <span>12 options</span>
+                </div>
+            </div>
+
+            <button class="btn-primary" onclick="startGame()">START SHOWDOWN</button>
+        </div>
+    </div>
+
+    <div id="game-screen" class="hidden">
+        <div class="scoreboard">
+            <div id="p1-score-box" class="score-box p1-box">
+                <div>
+                    <span id="p1-name-display">Player 1</span>
+                    <span class="key-hint">Buzzer: Q</span>
+                </div>
+                <div style="text-align: right; display: flex; align-items: center;">
+                    <span id="p1-streak" class="streak-indicator">🔥 x0</span>
+                    <span id="p1-score">0</span>
+                </div>
+            </div>
+            
+            <button class="lobby-exit-btn" onclick="exitToLobby()" title="Return to lobby">Lobby ↩</button>
+
+            <div id="p2-score-box" class="score-box p2-box">
+                <div>
+                    <span id="p2-name-display">Player 2</span>
+                    <span class="key-hint">Buzzer: Ú / P</span>
+                </div>
+                <div style="text-align: left; display: flex; align-items: center;">
+                    <span id="p2-score">0</span>
+                    <span id="p2-streak" class="streak-indicator">🔥 x0</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="battle-area">
+            <div id="p1-side" class="half p1-side"></div>
+            <div id="p2-side" class="half p2-side"></div>
+
+            <div class="question-card-wrapper">
+                <div id="prompt-tag" class="prompt-tag">Fill In The Blank</div>
+                <div id="question-display" class="pop-in">...</div>
+            </div>
+            
+            <div id="status-overlay"></div>
+            
+            <div id="options-grid"></div>
+        </div>
+        
+        <div id="timer-bar"></div>
+    </div>
+
+    <script>
+        let audioCtx;
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(freq, type, duration, vol = 0.1) {
+            if (!audioCtx) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {
+                console.warn('Audio tone error', e);
+            }
+        }
+
+        const SFX = {
+            buzz: () => { 
+                playTone(320, 'square', 0.1, 0.12); 
+                setTimeout(() => playTone(480, 'square', 0.2, 0.12), 70);
+            },
+            correct: () => { 
+                playTone(440, 'sine', 0.1, 0.1);
+                setTimeout(() => playTone(554.37, 'sine', 0.18, 0.1), 90);
+                setTimeout(() => playTone(659.25, 'sine', 0.35, 0.1), 180);
+            },
+            wrong: () => { 
+                playTone(160, 'sawtooth', 0.25, 0.16); 
+                setTimeout(() => playTone(110, 'sawtooth', 0.35, 0.16), 140);
+            },
+            streak: () => {
+                playTone(523.25, 'triangle', 0.1, 0.1);
+                setTimeout(() => playTone(659.25, 'triangle', 0.1, 0.1), 90);
+                setTimeout(() => playTone(783.99, 'triangle', 0.12, 0.1), 180);
+                setTimeout(() => playTone(1046.50, 'triangle', 0.35, 0.15), 270);
+            }
+        };
+
+        const DATABASE = [
+            { id: 1, full: "want a coffee", verb: "WANT", phrase: "... a coffee", hu: "szeretne egy kávét", ban: ["HAVE", "DRINK", "GET"] },
+            { id: 2, full: "work in an office", verb: "WORK", phrase: "... in an office", hu: "irodában dolgozik", ban: ["LIVE", "SIT", "BE"] },
+            { id: 3, full: "have a garden", verb: "HAVE", phrase: "... a garden", hu: "kerttel rendelkezik", ban: ["OWN", "SEE", "WANT"] },
+            { id: 4, full: "study history", verb: "STUDY", phrase: "... history", hu: "történelmet tanul", ban: ["LEARN", "READ", "TEACH"] },
+            { id: 5, full: "speak German", verb: "SPEAK", phrase: "... German", hu: "németül beszél", ban: ["TALK", "SAY", "TELL"] },
+            { id: 6, full: "live in a flat", verb: "LIVE", phrase: "... in a flat", hu: "lakásban lakik", ban: ["STAY", "BE", "WORK"] },
+            { id: 7, full: "read a book", verb: "READ", phrase: "... a book", hu: "könyvet olvas", ban: ["WRITE", "BUY", "STUDY"] },
+            { id: 8, full: "like animals", verb: "LIKE", phrase: "... animals", hu: "szereti az állatokat", ban: ["LOVE", "HAVE", "WANT"] },
+            { id: 9, full: "go to the cinema", verb: "GO", phrase: "... to the cinema", hu: "moziba megy", ban: ["WALK", "RUN", "DRIVE"] },
+            { id: 10, full: "watch TV", verb: "WATCH", phrase: "... TV", hu: "tévét néz", ban: ["SEE", "LOOK", "HEAR"] },
+            { id: 11, full: "listen to music", verb: "LISTEN", phrase: "... to music", hu: "zenét hallgat", ban: ["HEAR", "PLAY", "LIKE"] },
+            { id: 12, full: "play tennis", verb: "PLAY", phrase: "... tennis", hu: "teniszezik", ban: ["DO", "GO", "WATCH"] },
+            { id: 13, full: "take an umbrella", verb: "TAKE", phrase: "... an umbrella", hu: "ernyőt visz magával", ban: ["BRING", "CARRY", "GET", "HAVE"] },
+            { id: 14, full: "do housework", verb: "DO", phrase: "... housework", hu: "házimunkát végez", ban: ["MAKE", "CLEAN", "WORK"] },
+            { id: 15, full: "play the guitar", verb: "PLAY", phrase: "... the guitar", hu: "gitározik", ban: ["HEAR", "LISTEN", "PRACTICE"] },
+            { id: 16, full: "say sorry", verb: "SAY", phrase: "... sorry", hu: "bocsánatot kér", ban: ["TELL", "SPEAK", "ASK"] },
+            { id: 17, full: "drink mineral water", verb: "DRINK", phrase: "... mineral water", hu: "ásványvizet iszik", ban: ["HAVE", "BUY", "GET"] },
+            { id: 18, full: "eat vegetables", verb: "EAT", phrase: "... vegetables", hu: "zöldséget eszik", ban: ["COOK", "BUY", "LIKE"] },
+            { id: 19, full: "cook dinner", verb: "COOK", phrase: "... dinner", hu: "vacsorát főz", ban: ["MAKE", "EAT", "PREPARE"] },
+            { id: 20, full: "do exercise", verb: "DO", phrase: "... exercise", hu: "testmozgást végez", ban: ["MAKE", "PLAY", "GO", "PRACTICE"] },
+            { id: 21, full: "wear glasses", verb: "WEAR", phrase: "... glasses", hu: "szemüveget visel", ban: ["PUT", "HAVE", "USE"] },
+            { id: 22, full: "need a new phone", verb: "NEED", phrase: "... a new phone", hu: "új telefonra van szüksége", ban: ["WANT", "BUY", "HAVE"] },
+            { id: 23, full: "drive a car", verb: "DRIVE", phrase: "... a car", hu: "autót vezet", ban: ["RIDE", "TAKE", "STEER"] },
+            { id: 24, full: "do homework", verb: "DO", phrase: "... homework", hu: "házi feladatot készít", ban: ["MAKE", "WRITE", "STUDY"] }
+        ];
+
+        const GENERIC_VERBS = [
+            "WANT", "WORK", "HAVE", "STUDY", "SPEAK", "LIVE", "READ", "LIKE",
+            "GO", "WATCH", "LISTEN", "PLAY", "TAKE", "DO", "SAY", "DRINK",
+            "EAT", "COOK", "WEAR", "NEED", "DRIVE", "MAKE", "BUY", "GET",
+            "SEE", "FEEL", "KNOW", "TELL", "MEET", "THINK", "FIND", "GIVE"
+        ];
+
+        let state = {
+            screen: 'lobby',
+            mode: 'verbs', // 'verbs' (original fill-in) or 'trans' (HU -> EN translation)
+            phase: 'idle', 
+            p1: { name: "Player 1", score: 0, streak: 0 },
+            p2: { name: "Player 2", score: 0, streak: 0 },
+            currentRound: null,
+            difficulty: 4,
+            timer: null,
+            roundTimeout: null,
+            activePlayer: null
+        };
+
+        function setMode(newMode) {
+            state.mode = newMode;
+            document.getElementById('mode-verbs-btn').classList.toggle('active', newMode === 'verbs');
+            document.getElementById('mode-trans-btn').classList.toggle('active', newMode === 'trans');
+        }
+
+        function startGame() {
+            initAudio();
+            state.p1.name = document.getElementById('p1-name').value.trim() || "Player 1";
+            state.p2.name = document.getElementById('p2-name').value.trim() || "Player 2";
+            state.p1.score = 0;
+            state.p1.streak = 0;
+            state.p2.score = 0;
+            state.p2.streak = 0;
+            state.difficulty = parseInt(document.getElementById('diff-slider').value, 10);
+            
+            document.getElementById('p1-name-display').textContent = state.p1.name;
+            document.getElementById('p2-name-display').textContent = state.p2.name;
+            
+            document.getElementById('lobby-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            state.screen = 'game';
+            
+            document.removeEventListener('keydown', handleKey);
+            document.addEventListener('keydown', handleKey);
+            
+            updateScoreUI();
+            nextRound();
+        }
+
+        function exitToLobby() {
+            clearTimeout(state.timer);
+            clearTimeout(state.roundTimeout);
+            state.screen = 'lobby';
+            state.phase = 'idle';
+            document.removeEventListener('keydown', handleKey);
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('lobby-screen').classList.remove('hidden');
+        }
+
+        function nextRound() {
+            state.phase = 'idle';
+            state.activePlayer = null;
+            resetVisuals();
+            
+            const item = DATABASE[Math.floor(Math.random() * DATABASE.length)];
+            state.currentRound = item;
+            
+            const promptTagEl = document.getElementById('prompt-tag');
+            const qEl = document.getElementById('question-display');
+            
+            if (state.mode === 'verbs') {
+                promptTagEl.textContent = "Fill In The Missing Verb";
+                qEl.textContent = item.phrase;
+            } else {
+                promptTagEl.textContent = "Magyar Kifejezés &rarr; English";
+                qEl.textContent = item.hu;
+            }
+            
+            qEl.classList.remove('pop-in');
+            void qEl.offsetWidth; 
+            qEl.classList.add('pop-in');
+            
+            const options = generateOptions(item, state.difficulty, state.mode);
+            renderButtons(options);
+        }
+
+        function generateOptions(currentItem, count, mode) {
+            if (mode === 'verbs') {
+                // Mode 1: Verbs
+                let options = [currentItem.verb];
+                const banned = currentItem.ban || [];
+                let pool = GENERIC_VERBS.filter(v => v !== currentItem.verb && !banned.includes(v));
+                pool.sort(() => 0.5 - Math.random());
+                
+                while (options.length < count && pool.length > 0) {
+                    const candidate = pool.pop();
+                    if (!options.includes(candidate)) {
+                        options.push(candidate);
+                    }
+                }
+                return options.sort(() => 0.5 - Math.random());
+            } else {
+                // Mode 2: Full Hungarian -> English translation
+                let options = [currentItem.full.toUpperCase()];
+                let pool = DATABASE
+                    .filter(entry => entry.id !== currentItem.id)
+                    .map(entry => entry.full.toUpperCase());
+                
+                pool.sort(() => 0.5 - Math.random());
+                const needed = Math.min(count - 1, pool.length);
+                for (let i = 0; i < needed; i++) {
+                    options.push(pool[i]);
+                }
+                return options.sort(() => 0.5 - Math.random());
+            }
+        }
+
+        function renderButtons(options) {
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = '';
+            
+            const total = options.length;
+            if (total <= 4) {
+                grid.style.gridTemplateColumns = "repeat(2, 1fr)";
+            } else if (total <= 6) {
+                grid.style.gridTemplateColumns = "repeat(3, 1fr)";
+            } else {
+                grid.style.gridTemplateColumns = "repeat(4, 1fr)";
+            }
+
+            options.forEach(text => {
+                const btn = document.createElement('button');
+                btn.className = 'opt-btn';
+                btn.textContent = text;
+                btn.onclick = () => handleChoice(text, btn);
+                grid.appendChild(btn);
+            });
+        }
+
+        function handleKey(e) {
+            if (state.screen !== 'game' || state.phase !== 'idle') return;
+            const key = e.key.toLowerCase();
+            if (key === 'q') {
+                triggerBuzz('p1');
+            } else if (key === 'ú' || key === 'u' || key === 'p') {
+                triggerBuzz('p2');
+            }
+        }
+
+        function triggerBuzz(playerKey) {
+            state.phase = 'buzzed';
+            state.activePlayer = playerKey;
+            SFX.buzz();
+            
+            const name = playerKey === 'p1' ? state.p1.name : state.p2.name;
+            const overlay = document.getElementById('status-overlay');
+            overlay.textContent = `${name.toUpperCase()} BUZZED IN! (3s)`;
+            overlay.style.color = playerKey === 'p1' ? 'var(--primary-700)' : 'var(--secondary-700)';
+            
+            if (playerKey === 'p1') {
+                document.getElementById('p2-side').classList.add('dimmed');
+                document.getElementById('p1-score-box').classList.add('p1-active');
+            } else {
+                document.getElementById('p1-side').classList.add('dimmed');
+                document.getElementById('p2-score-box').classList.add('p2-active');
+            }
+            
+            document.getElementById('options-grid').classList.add('grid-active');
+            
+            const bar = document.getElementById('timer-bar');
+            bar.style.transition = 'none';
+            bar.style.width = '0%';
+            void bar.offsetWidth;
+            bar.style.transition = 'width 3000ms linear';
+            bar.style.width = '100%';
+            
+            state.timer = setTimeout(() => {
+                handleChoice(null, null);
+            }, 3000);
+        }
+
+        function handleChoice(selectedText, btnElement) {
+            clearTimeout(state.timer);
+            state.phase = 'cooldown';
+            document.getElementById('options-grid').classList.remove('grid-active'); 
+            
+            const targetAnswer = state.mode === 'verbs' 
+                ? state.currentRound.verb 
+                : state.currentRound.full.toUpperCase();
+
+            const isCorrect = selectedText !== null && (selectedText.trim().toUpperCase() === targetAnswer.trim().toUpperCase());
+            const pKey = state.activePlayer;
+            const overlay = document.getElementById('status-overlay');
+            
+            if (btnElement) {
+                btnElement.classList.add(isCorrect ? 'correct' : 'wrong');
+            }
+
+            if (!isCorrect) {
+                highlightCorrectAnswer(targetAnswer);
+            }
+
+            if (isCorrect) {
+                state[pKey].score++;
+                state[pKey].streak++;
+                overlay.textContent = "CORRECT! +1";
+                overlay.style.color = "var(--success)";
+                if (state[pKey].streak >= 3) {
+                    SFX.streak();
+                } else {
+                    SFX.correct();
+                }
+            } else {
+                state[pKey].score = Math.max(0, state[pKey].score - 1);
+                state[pKey].streak = 0;
+                
+                const timeOutText = selectedText === null ? "TIME'S UP! " : "WRONG! ";
+                overlay.textContent = `${timeOutText}ANSWER: ${targetAnswer}`;
+                overlay.style.color = "var(--error)";
+                
+                document.getElementById('game-screen').classList.add('shake');
+                setTimeout(() => document.getElementById('game-screen').classList.remove('shake'), 450);
+                SFX.wrong();
+            }
+            
+            updateScoreUI();
+            state.roundTimeout = setTimeout(nextRound, 2100);
+        }
+
+        function highlightCorrectAnswer(correctText) {
+            const buttons = document.querySelectorAll('.opt-btn');
+            buttons.forEach(btn => {
+                if (btn.textContent.trim().toUpperCase() === correctText.trim().toUpperCase()) {
+                    btn.classList.add('correct');
+                }
+            });
+        }
+
+        function updateScoreUI() {
+            document.getElementById('p1-score').textContent = state.p1.score;
+            document.getElementById('p2-score').textContent = state.p2.score;
+            
+            const p1StreakEl = document.getElementById('p1-streak');
+            const p2StreakEl = document.getElementById('p2-streak');
+            
+            p1StreakEl.textContent = `🔥 x${state.p1.streak}`;
+            p2StreakEl.textContent = `🔥 x${state.p2.streak}`;
+            
+            p1StreakEl.classList.toggle('streak-visible', state.p1.streak >= 2);
+            p2StreakEl.classList.toggle('streak-visible', state.p2.streak >= 2);
+            p1StreakEl.classList.toggle('streak-fire', state.p1.streak >= 3);
+            p2StreakEl.classList.toggle('streak-fire', state.p2.streak >= 3);
+        }
+
+        function resetVisuals() {
+            document.getElementById('p1-side').classList.remove('dimmed');
+            document.getElementById('p2-side').classList.remove('dimmed');
+            document.getElementById('p1-score-box').classList.remove('p1-active');
+            document.getElementById('p2-score-box').classList.remove('p2-active');
+            document.getElementById('options-grid').classList.remove('grid-active');
+            
+            const bar = document.getElementById('timer-bar');
+            bar.style.transition = 'none';
+            bar.style.width = '0%';
+            
+            const overlay = document.getElementById('status-overlay');
+            overlay.style.color = "var(--text)";
+            overlay.textContent = "";
+        }
+    </script>
+</body>
+</html>
